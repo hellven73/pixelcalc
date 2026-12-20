@@ -1,0 +1,5 @@
+PixelCalc is derived from Calculator-2 by Katsugachi.
+Upstream: https://github.com/Katsugachi/Calculator-2
+Licensed under Apache License 2.0. Original code and attribution retained.
+Pixel changes: branding, navigation, accessibility, responsive layout and cache isolation (December 2026).
+
