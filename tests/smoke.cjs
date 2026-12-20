@@ -1,0 +1,23 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({serviceWorkers:"block"});
+ const errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:8765");
+ for(const key of ["7","+","8","="])await page.locator("#panel-standard").getByRole("button",{name:key,exact:true}).click();
+ assert.equal(await page.locator("#disp-main").innerText(),"15");
+ await page.getByLabel("Find a maths tool").fill("matrix");
+ assert((await page.locator(".nav-item:visible").allTextContents()).every(s=>/matrix/i.test(s)));
+ await page.getByLabel("Find a maths tool").fill("");
+ await page.getByRole("button",{name:"Pixel AI",exact:true}).click();
+ assert(await page.locator("#panel-pareto").isVisible());
+ await page.setViewportSize({width:390,height:844});
+ await page.getByLabel("Choose maths tool").selectOption("standard");
+ assert(await page.locator("#panel-standard").isVisible());
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.getByLabel("Choose maths tool").selectOption("pareto");
+ assert(await page.locator("#panel-pareto").isVisible());
+ assert.deepEqual(errors,[]);
+ await browser.close();console.log("Calculator arithmetic, search, AI navigation and mobile layout passed.");
+})().catch(e=>{console.error(e);process.exit(1)});
